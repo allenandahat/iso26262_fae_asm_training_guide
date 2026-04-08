@@ -1,0 +1,801 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans, system-ui, sans-serif); }
+  .hero {
+    background: linear-gradient(135deg, #1a237e 0%, #283593 60%, #1565c0 100%);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,152,0,0.12);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -30px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,152,0,0.2);
+    border: 1px solid rgba(255,152,0,0.5);
+    color: #ffb74d;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.75);
+    font-size: 15px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-accent {
+    color: #ff9800;
+    font-weight: 500;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #1a237e;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e3e8f7;
+  }
+  .section-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin-bottom: 1.5rem;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
+  .section { padding: 2.5rem 0; }
+
+  /* Cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.25rem;
+    position: relative;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+  .card:hover {
+    border-color: #3949ab;
+    box-shadow: 0 2px 12px rgba(26,35,126,0.08);
+  }
+  .card-num {
+    width: 28px; height: 28px;
+    background: #1a237e;
+    color: #fff;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 0.75rem;
+    flex-shrink: 0;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin-bottom: 0.75rem;
+    line-height: 1.4;
+  }
+  .card-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+  .tag-safety { background: #fff3e0; color: #e65100; border: 0.5px solid #ffb74d; }
+  .tag-process { background: #e8eaf6; color: #283593; border: 0.5px solid #7986cb; }
+  .tag-role { background: #e0f2f1; color: #00695c; border: 0.5px solid #4db6ac; }
+  .tag-comm { background: #f3e5f5; color: #6a1b9a; border: 0.5px solid #ce93d8; }
+  .card-points { list-style: none; padding: 0; }
+  .card-points li {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    line-height: 1.55;
+    padding: 5px 0 5px 16px;
+    position: relative;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .card-points li:last-child { border-bottom: none; }
+  .card-points li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 12px;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #1a237e;
+  }
+  .card-points li.warn::before { background: #ff9800; }
+  .card-accent {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: #fff8e1;
+    border-left: 3px solid #ff9800;
+    border-radius: 0 6px 6px 0;
+    padding: 8px 10px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #5d4037;
+    line-height: 1.5;
+  }
+
+  /* ASIL table */
+  .asil-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+  .asil-card {
+    border-radius: var(--border-radius-md);
+    padding: 1rem 0.75rem;
+    text-align: center;
+    border: 1.5px solid transparent;
+  }
+  .asil-a { background: #e8f5e9; border-color: #81c784; }
+  .asil-b { background: #fff9c4; border-color: #f9a825; }
+  .asil-c { background: #fff3e0; border-color: #ef6c00; }
+  .asil-d { background: #fce4ec; border-color: #e53935; }
+  .asil-level {
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .asil-a .asil-level { color: #2e7d32; }
+  .asil-b .asil-level { color: #f57f17; }
+  .asil-c .asil-level { color: #e65100; }
+  .asil-d .asil-level { color: #c62828; }
+  .asil-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .asil-a .asil-label { color: #388e3c; }
+  .asil-b .asil-label { color: #f9a825; }
+  .asil-c .asil-label { color: #ef6c00; }
+  .asil-d .asil-label { color: #d84315; }
+  .asil-desc { font-size: 11px; color: var(--color-text-secondary); line-height: 1.5; }
+  .asil-example {
+    font-size: 11px;
+    font-weight: 500;
+    margin-top: 6px;
+    padding: 4px 6px;
+    border-radius: 4px;
+  }
+  .asil-a .asil-example { color: #1b5e20; background: rgba(76,175,80,0.12); }
+  .asil-b .asil-example { color: #e65100; background: rgba(251,192,45,0.18); }
+  .asil-c .asil-example { color: #bf360c; background: rgba(239,108,0,0.12); }
+  .asil-d .asil-example { color: #b71c1c; background: rgba(229,57,53,0.12); }
+
+  .asil-dims {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 1rem;
+  }
+  .dim-card {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    padding: 0.75rem;
+    text-align: center;
+  }
+  .dim-icon {
+    width: 32px; height: 32px;
+    margin: 0 auto 6px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .dim-title { font-size: 12px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .dim-desc { font-size: 11px; color: var(--color-text-secondary); line-height: 1.45; }
+
+  /* Field Issue Checker */
+  .checker-wrap {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+  }
+  .checker-header {
+    background: #1a237e;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .checker-header-icon {
+    width: 36px; height: 36px;
+    background: rgba(255,152,0,0.25);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .checker-header h3 { font-size: 15px; font-weight: 500; color: #fff; }
+  .checker-header p { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+  .checker-body { padding: 1.25rem; }
+  .question-block {
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .question-block:last-of-type { margin-bottom: 0; border-bottom: none; }
+  .q-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.5;
+  }
+  .q-num {
+    width: 20px; height: 20px;
+    background: #e8eaf6;
+    color: #283593;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .q-btns { display: flex; gap: 8px; }
+  .q-btn {
+    flex: 1;
+    padding: 8px;
+    border-radius: var(--border-radius-md);
+    border: 1.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--color-text-secondary);
+  }
+  .q-btn:hover { border-color: #3949ab; color: #1a237e; background: #e8eaf6; }
+  .q-btn.selected-yes { background: #fce4ec; border-color: #e53935; color: #c62828; }
+  .q-btn.selected-no { background: #e8f5e9; border-color: #43a047; color: #2e7d32; }
+
+  .result-box {
+    display: none;
+    border-radius: var(--border-radius-md);
+    padding: 1rem 1.25rem;
+    margin-top: 1.25rem;
+  }
+  .result-box.safety-path {
+    display: block;
+    background: #fff3e0;
+    border: 1.5px solid #ff9800;
+  }
+  .result-box.normal-path {
+    display: block;
+    background: #e8f5e9;
+    border: 1.5px solid #43a047;
+  }
+  .result-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .result-title.red { color: #c62828; }
+  .result-title.green { color: #2e7d32; }
+  .result-steps { list-style: none; padding: 0; }
+  .result-steps li {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    padding: 4px 0 4px 20px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .result-steps li::before {
+    content: attr(data-step);
+    position: absolute;
+    left: 0;
+    font-weight: 500;
+    font-size: 11px;
+  }
+  .safety-path .result-steps li::before { color: #e65100; }
+  .normal-path .result-steps li::before { color: #388e3c; }
+  .checker-reset-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 8px;
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    background: transparent;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+  .checker-reset-btn:hover { background: var(--color-background-secondary); }
+
+  /* V-model roles */
+  .vmodel-wrap {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.25rem;
+    overflow-x: auto;
+  }
+  .vmodel-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .vmodel-left, .vmodel-right {
+    padding: 8px 12px;
+    border-radius: var(--border-radius-md);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .vmodel-left { background: #e8eaf6; color: #283593; text-align: right; }
+  .vmodel-right { background: #e0f2f1; color: #00695c; text-align: left; }
+  .vmodel-right.highlight { background: #fff3e0; color: #bf360c; border: 1px solid #ffcc02; }
+  .vmodel-arrow { color: var(--color-text-secondary); font-size: 12px; text-align: center; }
+
+  /* Summary cards */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .summary-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.25rem;
+    text-align: center;
+  }
+  .summary-icon-wrap {
+    width: 48px; height: 48px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .summary-card h4 { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; }
+  .summary-card p { font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; }
+
+  @media (max-width: 600px) {
+    .asil-grid { grid-template-columns: repeat(2, 1fr); }
+    .asil-dims { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 22px; }
+  }
+</style>
+
+<h2 class="sr-only">ISO 26262 功能安全實務 — ASM / FAE 專屬互動訓練指南，包含 ASIL 等級對照、Field Issue 判斷器與訓練模組</h2>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">Internal Training · Functional Safety</div>
+  <h1>ISO 26262 <span class="hero-accent">功能安全實務</span></h1>
+  <p>ASM / FAE 專屬指南 · 識別 · 處理 · 溝通</p>
+</div>
+
+<!-- OVERVIEW CARDS -->
+<div class="container section">
+  <div class="section-label">Training Modules</div>
+  <div class="section-title" style="font-size:18px; margin-bottom:1rem;">六大單元訓練模組</div>
+  <div class="cards-grid">
+
+    <!-- Card 1 -->
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:0.5rem;">
+        <div class="card-num">1</div>
+        <div>
+          <span class="card-tag tag-process">概念建立</span>
+          <div class="card-title">為什麼我們需要了解 ISO 26262</div>
+        </div>
+      </div>
+      <ul class="card-points">
+        <li>ISO 26262 針對量產車輛電子系統的功能安全標準</li>
+        <li>核心要求：功能正確 <strong>＋</strong> 開發流程可被審核</li>
+        <li>XING Mobility 處於 <strong>Tier 2</strong> 供應商位置，須符合全鏈要求</li>
+        <li class="warn">現場問題分流：是否走「安全緊急流程」由你決定</li>
+        <li>安裝 SOP 與維護記錄是客戶 Audit 的關鍵證據</li>
+      </ul>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:0.5rem;">
+        <div class="card-num">2</div>
+        <div>
+          <span class="card-tag tag-safety">安全等級</span>
+          <div class="card-title">ASIL 等級判斷與風險識別</div>
+        </div>
+      </div>
+      <ul class="card-points">
+        <li>ASIL A–D 四個等級，越高代表失效後果越嚴重</li>
+        <li>XING BMS 保護功能通常落在 <strong>ASIL B～C</strong></li>
+        <li>三維度判斷：嚴重度 / 暴露率 / 可控制性</li>
+        <li class="warn">儀表板亮錯燈（A）vs 煞車失靈（D）— 等級完全不同</li>
+        <li>回報時請參考產品 Safety Manual 確認具體等級</li>
+      </ul>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:0.5rem;">
+        <div class="card-num">3</div>
+        <div>
+          <span class="card-tag tag-role">角色定義</span>
+          <div class="card-title">ASM / FAE 在安全生命週期中的角色</div>
+        </div>
+      </div>
+      <ul class="card-points">
+        <li><strong>整合測試階段：</strong>確認 Safety Manual 條件可在現場執行</li>
+        <li><strong>量產導入階段：</strong>確保安裝流程符合規範並有完整記錄</li>
+        <li><strong>售後維護階段：</strong>故障分類與失效分析，安全異常必須可追蹤</li>
+        <li class="warn">V-Model 中 ASM/FAE 負責整合測試→售後段</li>
+      </ul>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:0.5rem;">
+        <div class="card-num">4</div>
+        <div>
+          <span class="card-tag tag-safety">問題分類</span>
+          <div class="card-title">Field Issue 分類：Safety vs. Non-Safety</div>
+        </div>
+      </div>
+      <ul class="card-points">
+        <li class="warn">三問之一 YES → 立即走 Safety 路徑</li>
+        <li>Q1：是否涉及 BMS 保護失效、高壓或熱失控？</li>
+        <li>Q2：是否可能導致人員受傷或車輛失控？</li>
+        <li>Q3：Safety Manual 是否標記為 Safety-Related？</li>
+        <li>全部 NO → 走一般 CRM 服務流程</li>
+      </ul>
+      <div class="card-accent">
+        Safety 路徑：立即通知 Safety Manager → 停用產品 → 啟動 8D 分析
+      </div>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:0.5rem;">
+        <div class="card-num">5</div>
+        <div>
+          <span class="card-tag tag-process">文件流程</span>
+          <div class="card-title">文件與回報流程實務</div>
+        </div>
+      </div>
+      <ul class="card-points">
+        <li><strong>Safety Manual：</strong>操作聖經，現場必須嚴格執行</li>
+        <li class="warn">安全異常：24 小時內填寫 Safety Anomaly Report</li>
+        <li>不能以一般 ticket 取代正式安全異常報告</li>
+        <li>流程：現場確認 → 停用功能 → 回報 → 8D 追蹤</li>
+        <li>每一步必須具備「追溯性」— 客戶最看重的環節</li>
+      </ul>
+    </div>
+
+    <!-- Card 6 -->
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:0.5rem;">
+        <div class="card-num">6</div>
+        <div>
+          <span class="card-tag tag-comm">客戶溝通</span>
+          <div class="card-title">客戶溝通與 Audit 應對</div>
+        </div>
+      </div>
+      <ul class="card-points">
+        <li><strong>原則一：</strong>不猜測，引導客戶看 Safety Manual</li>
+        <li class="warn"><strong>原則二：</strong>不當場亂給承諾，文件時間交由 PM 處理</li>
+        <li><strong>原則三：</strong>展現專業流程，說明正走安全流程中</li>
+        <li>標準回應：「正依照 Safety Anomaly 流程確認，24h 內正式回報」</li>
+        <li>專業回應讓客戶感受到 XING 對安全的嚴謹</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ASIL TABLE -->
+<div style="background: var(--color-background-secondary); padding: 0;">
+<div class="container section">
+  <div class="section-label">Risk Classification</div>
+  <div class="section-title" style="font-size:18px; margin-bottom:1.25rem;">ASIL 等級對照表</div>
+
+  <div class="asil-grid">
+    <div class="asil-card asil-a">
+      <div class="asil-level">A</div>
+      <div class="asil-label">最低風險</div>
+      <div class="asil-desc">輕微後果，發生機率低，駕駛可自行控制</div>
+      <div class="asil-example">例：儀表板指示燈顯示錯誤</div>
+    </div>
+    <div class="asil-card asil-b">
+      <div class="asil-level">B</div>
+      <div class="asil-label">中低風險</div>
+      <div class="asil-desc">可能造成輕傷，一般駕駛能部分控制</div>
+      <div class="asil-example">例：輔助功能偶發失效</div>
+    </div>
+    <div class="asil-card asil-c">
+      <div class="asil-level">C</div>
+      <div class="asil-label">中高風險</div>
+      <div class="asil-desc">可能造成重傷，控制難度較高</div>
+      <div class="asil-example">例：BMS 保護功能失效 ← XING 主範圍</div>
+    </div>
+    <div class="asil-card asil-d">
+      <div class="asil-level">D</div>
+      <div class="asil-label">最高風險</div>
+      <div class="asil-desc">可能致命，駕駛幾乎無法控制</div>
+      <div class="asil-example">例：ABS 失靈 / 煞車系統失效</div>
+    </div>
+  </div>
+
+  <div class="asil-dims">
+    <div class="dim-card">
+      <div class="dim-icon" style="background:#fce4ec;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2"><path d="M12 2L2 19h20z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="dim-title">嚴重度 Severity</div>
+      <div class="dim-desc">失效發生後對人員的傷害程度，從輕微不適到生命威脅</div>
+    </div>
+    <div class="dim-card">
+      <div class="dim-icon" style="background:#fff8e1;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f57f17" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="dim-title">暴露率 Exposure</div>
+      <div class="dim-desc">車輛實際行駛中暴露於危險情境的頻率與時間長度</div>
+    </div>
+    <div class="dim-card">
+      <div class="dim-icon" style="background:#e8f5e9;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="dim-title">可控制性 Controllability</div>
+      <div class="dim-desc">駕駛者在危險情境中能自行避免傷害的能力</div>
+    </div>
+  </div>
+
+  <div style="background:#e8eaf6; border-radius: var(--border-radius-md); padding: 10px 14px; margin-top:12px; display:flex; align-items:center; gap:10px;">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#283593" stroke-width="2" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span style="font-size:12px; color:#283593; line-height:1.5;"><strong>XING Mobility 重點範圍：</strong>BMS 保護功能通常落在 ASIL B～C，現場異常回報時請以 Safety Manual 對照確認具體等級。</span>
+  </div>
+</div>
+</div>
+
+<!-- FIELD ISSUE CHECKER -->
+<div class="container section">
+  <div class="section-label">Interactive Tool</div>
+  <div class="section-title" style="font-size:18px; margin-bottom:1.25rem;">Field Issue 快速判斷器</div>
+
+  <div class="checker-wrap">
+    <div class="checker-header">
+      <div class="checker-header-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff9800" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div>
+        <h3>Field Issue 快速判斷器</h3>
+        <p>依序回答三個問題，系統將顯示正確應對路徑</p>
+      </div>
+    </div>
+    <div class="checker-body">
+      <div class="question-block" id="q1-block">
+        <div class="q-label">
+          <span class="q-num">1</span>
+          <span>是否涉及 BMS 保護失效、高壓系統異常或熱失控相關問題？</span>
+        </div>
+        <div class="q-btns">
+          <button class="q-btn" id="q1-yes" onclick="selectAnswer(1,'yes')">YES — 是</button>
+          <button class="q-btn" id="q1-no" onclick="selectAnswer(1,'no')">NO — 否</button>
+        </div>
+      </div>
+      <div class="question-block" id="q2-block" style="opacity:0.4;pointer-events:none;">
+        <div class="q-label">
+          <span class="q-num">2</span>
+          <span>此問題是否可能導致人員受傷或車輛失控？</span>
+        </div>
+        <div class="q-btns">
+          <button class="q-btn" id="q2-yes" onclick="selectAnswer(2,'yes')">YES — 是</button>
+          <button class="q-btn" id="q2-no" onclick="selectAnswer(2,'no')">NO — 否</button>
+        </div>
+      </div>
+      <div class="question-block" id="q3-block" style="opacity:0.4;pointer-events:none;">
+        <div class="q-label">
+          <span class="q-num">3</span>
+          <span>Safety Manual 是否將此類問題標記為 Safety-Related？</span>
+        </div>
+        <div class="q-btns">
+          <button class="q-btn" id="q3-yes" onclick="selectAnswer(3,'yes')">YES — 是</button>
+          <button class="q-btn" id="q3-no" onclick="selectAnswer(3,'no')">NO — 否</button>
+        </div>
+      </div>
+
+      <div class="result-box" id="result-safety" style="display:none;">
+        <div class="result-title red">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          走 SAFETY 路徑 — 立即啟動安全流程
+        </div>
+        <ul class="result-steps">
+          <li data-step="①">立即通知 Safety Manager，不得延誤</li>
+          <li data-step="②">要求客戶停止使用相關產品或功能</li>
+          <li data-step="③">24 小時內填寫正式 Safety Anomaly Report</li>
+          <li data-step="④">啟動 8D 分析，追蹤根本原因與改善措施</li>
+          <li data-step="⑤">所有步驟保持可追溯記錄，配合後續 Audit</li>
+        </ul>
+      </div>
+
+      <div class="result-box" id="result-normal" style="display:none;">
+        <div class="result-title green">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          走一般 CRM 服務流程
+        </div>
+        <ul class="result-steps">
+          <li data-step="①">記錄問題描述，建立 CRM Ticket</li>
+          <li data-step="②">按標準服務 SOP 進行問題排查</li>
+          <li data-step="③">依一般回報頻率更新進度給客戶與 PM</li>
+          <li data-step="④">完成後歸檔，做為後續產品改善參考</li>
+        </ul>
+      </div>
+
+      <button class="checker-reset-btn" onclick="resetChecker()" id="reset-btn" style="display:none;">重新判斷</button>
+    </div>
+  </div>
+</div>
+
+<!-- V-MODEL ROLE SECTION -->
+<div style="background: var(--color-background-secondary); padding: 0;">
+<div class="container section">
+  <div class="section-label">Role Mapping</div>
+  <div class="section-title" style="font-size:18px; margin-bottom:1.25rem;">ASM / FAE 在 V-Model 中的定位</div>
+  <div class="vmodel-wrap">
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+      <div>
+        <div style="font-size:11px; font-weight:500; color:#283593; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:10px;">RD 主導段</div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="background:#e8eaf6; border-radius:6px; padding:8px 12px; font-size:12px; font-weight:500; color:#283593;">需求分析與系統設計</div>
+          <div style="background:#e8eaf6; border-radius:6px; padding:8px 12px; font-size:12px; font-weight:500; color:#283593;">硬體 / 軟體設計</div>
+          <div style="background:#e8eaf6; border-radius:6px; padding:8px 12px; font-size:12px; font-weight:500; color:#283593;">單元設計與實作</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px; font-weight:500; color:#00695c; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:10px;">ASM / FAE 主導段</div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="background:#fff3e0; border-radius:6px; padding:8px 12px; font-size:12px; font-weight:500; color:#bf360c; border: 1px solid #ffcc02;">整合測試與現場驗證</div>
+          <div style="background:#fff3e0; border-radius:6px; padding:8px 12px; font-size:12px; font-weight:500; color:#bf360c; border: 1px solid #ffcc02;">量產導入與安裝確認</div>
+          <div style="background:#fff3e0; border-radius:6px; padding:8px 12px; font-size:12px; font-weight:500; color:#bf360c; border: 1px solid #ffcc02;">售後維護與失效分析</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:12px; padding:10px 12px; background:#e8eaf6; border-radius:6px; font-size:12px; color:#283593; line-height:1.5;">
+      <strong>守門員角色：</strong>ASM / FAE 是功能安全在現場落地的最後一道防線，確保設計端的安全要求真正被執行與記錄。
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SUMMARY -->
+<div class="container section">
+  <div class="section-label">Key Takeaways</div>
+  <div class="section-title" style="font-size:18px; margin-bottom:1.25rem;">三大核心能力</div>
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-icon-wrap" style="background:#e8eaf6;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#283593" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <h4>能識別</h4>
+      <p>正確區分安全問題與一般問題，做出正確的第一步判斷</p>
+    </div>
+    <div class="summary-card">
+      <div class="summary-icon-wrap" style="background:#fff3e0;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e65100" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <h4>能處理</h4>
+      <p>走對流程、填對文件，確保安全異常具備追溯性與合規性</p>
+    </div>
+    <div class="summary-card">
+      <div class="summary-icon-wrap" style="background:#e8f5e9;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      </div>
+      <h4>能溝通</h4>
+      <p>給出專業且合規的客戶應對，展現 XING 的安全文化與嚴謹</p>
+    </div>
+  </div>
+  <div style="margin-top:1.25rem; padding:1rem 1.25rem; background:#1a237e; border-radius:var(--border-radius-lg); display:flex; align-items:center; gap:12px;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9800" stroke-width="2" style="flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span style="font-size:13px; color:rgba(255,255,255,0.9); line-height:1.6;">功能安全不只是為了通過 Audit，更是為了<strong style="color:#ff9800;">守護使用者安全</strong>與 XING 的品牌聲譽。每一次正確的現場判斷，都在強化整個安全體系。</span>
+  </div>
+</div>
+
+<script>
+var answers = {};
+
+function selectAnswer(q, val) {
+  answers[q] = val;
+  var yBtn = document.getElementById('q'+q+'-yes');
+  var nBtn = document.getElementById('q'+q+'-no');
+  yBtn.className = 'q-btn' + (val==='yes' ? ' selected-yes' : '');
+  nBtn.className = 'q-btn' + (val==='no' ? ' selected-no' : '');
+
+  if (val === 'yes') {
+    showResult('safety');
+    return;
+  }
+
+  if (q < 3) {
+    var next = document.getElementById('q'+(q+1)+'-block');
+    next.style.opacity = '1';
+    next.style.pointerEvents = 'auto';
+  } else {
+    var hasYes = Object.values(answers).indexOf('yes') >= 0;
+    showResult(hasYes ? 'safety' : 'normal');
+  }
+}
+
+function showResult(type) {
+  document.getElementById('result-safety').style.display = type==='safety' ? 'block' : 'none';
+  document.getElementById('result-normal').style.display = type==='normal' ? 'block' : 'none';
+  document.getElementById('reset-btn').style.display = 'block';
+}
+
+function resetChecker() {
+  answers = {};
+  ['q1','q2','q3'].forEach(function(q,i) {
+    document.getElementById(q+'-yes').className = 'q-btn';
+    document.getElementById(q+'-no').className = 'q-btn';
+    var block = document.getElementById(q+'-block');
+    if (i > 0) { block.style.opacity='0.4'; block.style.pointerEvents='none'; }
+  });
+  document.getElementById('result-safety').style.display='none';
+  document.getElementById('result-normal').style.display='none';
+  document.getElementById('reset-btn').style.display='none';
+}
+</script>
